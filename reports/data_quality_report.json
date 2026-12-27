@@ -1,0 +1,159 @@
+{
+  "generated_at_utc": "2026-12-27T10:33:41.795537+00:00",
+  "raw_checksums": {
+    "cost_rider_by_hour.csv": {
+      "bytes": 208,
+      "sha256": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340"
+    },
+    "cost_sheet.json": {
+      "bytes": 324,
+      "sha256": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7"
+    },
+    "customers.csv": {
+      "bytes": 1172579,
+      "sha256": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a"
+    },
+    "experiment_assignment.csv": {
+      "bytes": 1260629,
+      "sha256": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721"
+    },
+    "orders.csv": {
+      "bytes": 36922116,
+      "sha256": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a"
+    },
+    "questions.md": {
+      "bytes": 1811,
+      "sha256": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916"
+    },
+    "README.md": {
+      "bytes": 810,
+      "sha256": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107"
+    },
+    "riders.csv": {
+      "bytes": 4094,
+      "sha256": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9"
+    },
+    "stores.csv": {
+      "bytes": 628,
+      "sha256": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+    }
+  },
+  "row_reconciliation": {
+    "raw_orders_rows": 340249,
+    "raw_utc_rows_legacy_pos": 102224,
+    "raw_ist_rows_app": 238025,
+    "exact_full_row_duplicates": 1133,
+    "genuine_duplicate_rows_removed": 3702,
+    "duplicate_rows_by_status": {
+      "DELIVERED": 3477,
+      "REFUNDED": 123,
+      "CANCELLED": 102
+    },
+    "cross_system_duplicate_pairs": 1547,
+    "rows_after_dedup": 336547,
+    "raw_test_rows": 917,
+    "test_rows_removed_after_dedup": 900,
+    "test_rows_by_status_after_dedup": {
+      "DELIVERED": 870,
+      "CANCELLED": 30
+    },
+    "rows_after_removing_test": 335647,
+    "cleaned_delivered_orders": 316981,
+    "cleaned_refund_rows": 10005,
+    "cleaned_cancelled_orders": 8661,
+    "delivered_pre_launch": 143255,
+    "delivered_since_launch": 173726,
+    "delivered_night_since_launch": 29343,
+    "delivered_day_since_launch": 144383,
+    "city_spellings_normalized": 102359,
+    "raw_city_variants": 13,
+    "refund_lag_minutes": 360.0,
+    "refunds_crossing_night_day": 4303,
+    "refunds_crossing_launch": 33
+  },
+  "store_nights_reconciliation": {
+    "night_enabled_stores": 16,
+    "post_launch_nights": 56,
+    "total_store_nights": 896,
+    "zero_order_store_nights": 0,
+    "min_orders_per_store_night": 10,
+    "median_orders_per_store_night": 31.0,
+    "max_orders_per_store_night": 66,
+    "total_store_night_cost_inr": 2060800.0,
+    "allocated_store_night_cost_inr": 2060800.0
+  },
+  "date_range_ist": {
+    "delivered_min": "2026-08-03 06:00:31",
+    "delivered_max": "2026-11-22 23:59:33",
+    "launch_ts_ist": "2026-09-28 00:00:00+05:30",
+    "all_events_max": "2026-11-23 05:03:47"
+  },
+  "cost_sheet": {
+    "gross_margin_on_goods": 0.22,
+    "packaging_cost_per_order": 7.0,
+    "night_store_cost_per_store_per_night_inr": 2300.0,
+    "notes": "Net revenue = 22% of (GMV - discount) + delivery fee. Night store cost applies to night-enabled stores for every night (00:00-04:00 IST) since launch, spread over that store-night's orders."
+  },
+  "issues": [
+    {
+      "issue_id": "DQ-01",
+      "category": "Mixed Timezones",
+      "description": "legacy_pos rows carry UTC ISO-8601 timestamps (ending in 'Z'), while app rows carry naive IST timestamps.",
+      "affected_rows": 102224,
+      "action": "Preserved created_at_raw; converted UTC rows to Asia/Kolkata (+05:30) and localized app rows to Asia/Kolkata.",
+      "before_rows": 340249,
+      "after_rows": 340249,
+      "notes": "Verified 100% alignment between source_system=='legacy_pos' and regex ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$, and 0.0s difference on all cross-system duplicate pairs."
+    },
+    {
+      "issue_id": "DQ-02",
+      "category": "Inconsistent City Spellings",
+      "description": "13 raw city strings including casing, trailing whitespace, and aliases (Bangalore, BLR, Bombay, Gurgaon, Hyd).",
+      "affected_rows": 102359,
+      "action": "Mapped all variants to 4 canonical cities (Bengaluru, Mumbai, Gurugram, Hyderabad) and validated 0 mismatches vs stores.csv.",
+      "before_rows": 340249,
+      "after_rows": 340249,
+      "notes": "Preserved city_raw for audit trail."
+    },
+    {
+      "issue_id": "DQ-03",
+      "category": "Duplicate Order Rows",
+      "description": "3,702 genuine duplicate pairs on (order_id, status): 1,133 exact full-row duplicates + 2,569 hidden duplicates differing only in city spelling or source_system/timezone (1,547 cross-system UTC/IST pairs).",
+      "affected_rows": 3702,
+      "action": "Deduplicated on (order_id, status) after IST + city normalization, keeping 'app' record when paired. Verified 0 business-column differences across all 3,702 pairs.",
+      "before_rows": 340249,
+      "after_rows": 336547,
+      "notes": "By status: {'DELIVERED': 3477, 'REFUNDED': 123, 'CANCELLED': 102}; non-test=3685, test=17."
+    },
+    {
+      "issue_id": "DQ-04",
+      "category": "QA Test Orders & Invalid Customer ID",
+      "description": "917 raw rows (900 after dedup) flagged is_test=True with synthetic customer_id=['C_TEST_QA'].",
+      "affected_rows": 900,
+      "action": "Excluded all is_test=True records from analytical datasets. Verified 0 remaining unknown customer_id values.",
+      "before_rows": 336547,
+      "after_rows": 335647,
+      "notes": "After-dedup breakdown by status: {'DELIVERED': 870, 'CANCELLED': 30}."
+    },
+    {
+      "issue_id": "DQ-05",
+      "category": "Negative Refund Rows & Timestamp Lag",
+      "description": "10,005 REFUNDED rows with negative GMV and '-R' order_id suffix. All logged exactly 360 min (+6h) after original order (4,303 cross night/day boundary; 33 cross launch date).",
+      "affected_rows": 10005,
+      "action": "Stripped '-R' to form base_order_id, kept refunds in dedicated table, and left-joined pre-aggregated refund_amount onto DELIVERED orders (0 fan-out). Attributed refunds to original order's date/hour/city/night flag.",
+      "before_rows": 335647,
+      "after_rows": 316981,
+      "notes": "100% matched to DELIVERED orders; 0 orphan refunds; refund ratio 20%-100% (mean 0.6001)."
+    },
+    {
+      "issue_id": "DQ-06",
+      "category": "Cancelled Orders & Missing delivered_minutes",
+      "description": "8,661 unique non-test CANCELLED orders (all with NULL delivered_minutes).",
+      "affected_rows": 8661,
+      "action": "Retained in orders_all_clean and orders_cancelled for funnel/audit; excluded from delivered-order KPIs per questions.md.",
+      "before_rows": 316981,
+      "after_rows": 316981,
+      "notes": "100% of DELIVERED orders have non-null, positive delivered_minutes."
+    }
+  ]
+}

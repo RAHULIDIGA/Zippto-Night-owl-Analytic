@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Raw and customer-level data (never commit raw/restricted datasets to public repo)
+data/raw/
+data/processed/*.parquet
+data/processed/*.duckdb
+data/processed/*.db
+
+# Local artifacts & IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+.pytest_cache/
