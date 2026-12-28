@@ -41,8 +41,6 @@ Using Python, SQL, DuckDB, statistical analysis and Streamlit, I developed an an
 | Project | Zippto Night Owl Analytics |
 | Challenge | India AI Open Round 2 |
 | Domain | Data Analytics / Business Intelligence |
-| Analysis period | 3 August – 22 November 2026 |
-| Night service launch | 28 September 2026 |
 | Night delivery window | 12 AM – 4 AM IST |
 | Cities | Bengaluru, Mumbai, Gurugram, Hyderabad |
 | Raw order rows | 340,249 |
